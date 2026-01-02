@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Fraud Detection System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <i class="fas fa-shield-alt"></i>
+            <h1>Job Fraud Detection</h1>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <nav class="nav">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="dataset">
+                <i class="fas fa-database"></i>
+                <span>Dataset</span>
+            </a>
+            <div class="nav-dropdown">
+                <a href="#" class="nav-item" id="algorithms-toggle">
+                    <i class="fas fa-brain"></i>
+                    <span>Algorithms</span>
+                    <i class="fas fa-chevron-down dropdown-icon"></i>
+                </a>
+                <div class="dropdown-content" id="algorithms-dropdown">
+                    <a href="#" data-page="logistic" data-algorithm="logistic">Logistic Regression</a>
+                    <a href="#" data-page="random_forest" data-algorithm="random_forest">Random Forest</a>
+                    <a href="#" data-page="cnn" data-algorithm="cnn">CNN</a>
+                    <a href="#" data-page="lstm" data-algorithm="lstm">LSTM</a>
+                </div>
+            </div>
+            <a href="#" class="nav-item" data-page="comparison">
+                <i class="fas fa-chart-bar"></i>
+                <span>Comparison</span>
+            </a>
+            <a href="#" class="nav-item" data-page="prediction">
+                <i class="fas fa-search"></i>
+                <span>Prediction</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page active">
+            <div class="page-header">
+                <h2>Job Fraud Detection System</h2>
+                <p class="subtitle">Advanced machine learning platform for detecting fraudulent job postings</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Dataset Management Card -->
+                <div class="action-card blue">
+                    <div class="card-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3>Dataset Management</h3>
+                    <p>Upload or create datasets for training</p>
+                    <button class="btn btn-primary" onclick="navigateTo('dataset')">Manage Datasets</button>
+                </div>
+
+                <!-- Train Models Card -->
+                <div class="action-card green">
+                    <div class="card-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h3>Train Models</h3>
+                    <p>Train machine learning algorithms</p>
+                    <div class="algorithm-buttons">
+                        <button class="btn btn-outline" onclick="trainModel('logistic')">Logistic Regression</button>
+                        <button class="btn btn-outline" onclick="trainModel('random_forest')">Random Forest</button>
+                        <button class="btn btn-outline" onclick="trainModel('cnn')">CNN</button>
+                        <button class="btn btn-outline" onclick="trainModel('lstm')">LSTM</button>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Card -->
+                <div class="action-card yellow">
+                    <div class="card-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Quick Actions</h3>
+                    <p>Compare algorithms or make predictions</p>
+                    <button class="btn btn-warning" onclick="navigateTo('comparison')">Compare Algorithms</button>
+                    <button class="btn btn-info" onclick="navigateTo('prediction')">Make Prediction</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dataset Page -->
+        <div id="dataset-page" class="page">
+            <div class="page-header">
+                <div class="header-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div>
+                    <h2>Dataset Management</h2>
+                    <p class="subtitle">Create, combine, and manage job posting datasets for fraud detection</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <div class="stat-value" id="total-jobs">0</div>
+                    <div class="stat-label">Total Jobs</div>
+                </div>
+
+                <div class="stat-card green">
+                    <div class="stat-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-value" id="real-jobs">0</div>
+                    <div class="stat-label">Real Jobs</div>
+                </div>
+
+                <div class="stat-card red">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-value" id="fake-jobs">0</div>
+                    <div class="stat-label">Fake Jobs</div>
+                </div>
+
+                <div class="stat-card cyan">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="stat-value" id="combined-dataset">0</div>
+                    <div class="stat-label">Combined Dataset</div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3><i class="fas fa-chart-line"></i> Dataset Statistics</h3>
+                <div class="dataset-stats">
+                    <div class="stat-row">
+                        <div class="stat-column">
+                            <h4>Real Jobs</h4>
+                            <div class="stat-number green" id="real-jobs-detail">0</div>
+                            <p>From multiple sources</p>
+                        </div>
+                        <div class="stat-column">
+                            <h4>Fake Jobs</h4>
+                            <div class="stat-number red" id="fake-jobs-detail">0</div>
+                            <p>From dataset</p>
+                        </div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-column full">
+                            <h4>Combined Dataset</h4>
+                            <div class="stat-number blue" id="combined-dataset-detail">0</div>
+                            <p>Total job postings</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Algorithm Results Page -->
+        <div id="algorithm-page" class="page">
+            <div class="page-header">
+                <div class="header-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div>
+                    <h2 id="algorithm-title">Logistic Regression - Complete Results Analysis</h2>
+                    <p class="subtitle" id="algorithm-subtitle">Logistic Regression performance across all split ratios
+                    </p>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3><i class="fas fa-sliders-h"></i> Select Split Ratio to View</h3>
+                <div class="split-selector">
+                    <button class="split-btn active" data-split="80-20">80-20 Split</button>
+                    <button class="split-btn" data-split="70-30">70-30 Split</button>
+                    <button class="split-btn" data-split="60-40">60-40 Split</button>
+                </div>
+            </div>
+
+            <div class="results-grid">
+                <div class="result-card red">
+                    <h3><i class="fas fa-table"></i> Confusion Matrix - <span id="cm-split">80-20</span> Split</h3>
+                    <div class="chart-container">
+                        <img id="confusion-matrix-img" src="" alt="Confusion Matrix"
+                            style="width: 100%; max-width: 600px; transition: opacity 0.3s ease; opacity: 0;">
+                    </div>
+                </div>
+
+                <div class="result-card yellow">
+                    <h3><i class="fas fa-chart-area"></i> ROC Curve - <span id="roc-split">80-20</span> Split</h3>
+                    <div class="chart-container">
+                        <img id="roc-curve-img" src="" alt="ROC Curve"
+                            style="width: 100%; max-width: 600px; transition: opacity 0.3s ease; opacity: 0;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3><i class="fas fa-info-circle"></i> Model Performance</h3>
+                <div class="performance-stats">
+                    <div class="perf-item">
+                        <span class="perf-label">Accuracy:</span>
+                        <span class="perf-value" id="model-accuracy" style="transition: opacity 0.3s ease;">-</span>
+                    </div>
+                    <div class="perf-item">
+                        <span class="perf-label">Training Samples:</span>
+                        <span class="perf-value" id="train-samples" style="transition: opacity 0.3s ease;">-</span>
+                    </div>
+                    <div class="perf-item">
+                        <span class="perf-label">Testing Samples:</span>
+                        <span class="perf-value" id="test-samples" style="transition: opacity 0.3s ease;">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Page -->
+        <div id="comparison-page" class="page">
+            <div class="page-header">
+                <div class="header-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <div>
+                    <h2>Algorithm Comparison</h2>
+                    <p class="subtitle">Compare performance across different machine learning algorithms</p>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3><i class="fas fa-table"></i> Performance Comparison</h3>
+                <div class="table-container">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Algorithm</th>
+                                <th>Split Ratio</th>
+                                <th>Accuracy</th>
+                                <th>Train Size</th>
+                                <th>Test Size</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-tbody">
+                            <tr>
+                                <td colspan="5" class="no-data">No models trained yet. Train models to see comparison.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction Page -->
+        <div id="prediction-page" class="page">
+            <div class="page-header">
+                <div class="header-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <div>
+                    <h2>Job Fraud Prediction</h2>
+                    <p class="subtitle">Enter job posting details to detect if it's fraudulent</p>
+                </div>
+            </div>
+
+            <div class="prediction-container">
+                <div class="prediction-form-card">
+                    <h3><i class="fas fa-file-alt"></i> Job Posting Details</h3>
+                    <form id="prediction-form">
+                        <!-- Job Information Section -->
+                        <div class="form-section-header">
+                            <i class="fas fa-briefcase"></i> Job Information
+                        </div>
+
+                        <div class="form-group">
+                            <label for="job-title">Job Title <span class="required">*</span></label>
+                            <input type="text" id="job-title" placeholder="e.g., Data Analyst" required>
+                            <span class="field-error" id="job-title-error"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="location">Location <span class="required">*</span></label>
+                                <input type="text" id="location" placeholder="e.g., Chennai" required>
+                                <span class="field-error" id="location-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="department">Department <span class="required">*</span></label>
+                                <input type="text" id="department" placeholder="e.g., IT" required>
+                                <span class="field-error" id="department-error"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="salary">Salary Range <span class="required">*</span></label>
+                            <input type="text" id="salary" placeholder="e.g., 20000-25000" required>
+                            <span class="field-error" id="salary-error"></span>
+                        </div>
+
+                        <!-- Company Authentication Section -->
+                        <div class="form-section-header">
+                            <i class="fas fa-building"></i> Company Authentication Details
+                        </div>
+
+                        <div class="form-group">
+                            <label for="company-website">Company Website <span class="required">*</span></label>
+                            <input type="url" id="company-website"
+                                placeholder="e.g., www.company.com or https://company.com" required>
+                            <span class="field-error" id="company-website-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="company-address">Company Address <span class="required">*</span></label>
+                            <textarea id="company-address" rows="2"
+                                placeholder="Full company address including street, city, state, and postal code"
+                                required></textarea>
+                            <span class="field-error" id="company-address-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hr-name">HR Contact Name <span class="required">*</span></label>
+                            <input type="text" id="hr-name" placeholder="e.g., John Doe" required>
+                            <span class="field-error" id="hr-name-error"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="hr-email">HR Contact Email <span class="required">*</span></label>
+                                <input type="email" id="hr-email" placeholder="e.g., hr@company.com" required>
+                                <span class="field-error" id="hr-email-error"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="hr-phone">HR Contact Phone <span class="required">*</span></label>
+                                <input type="tel" id="hr-phone" placeholder="e.g., +91-9876543210" required>
+                                <span class="field-error" id="hr-phone-error"></span>
+                            </div>
+                        </div>
+
+                        <!-- Job Details Section -->
+                        <div class="form-section-header">
+                            <i class="fas fa-info-circle"></i> Job Details
+                        </div>
+
+                        <div class="form-group">
+                            <label for="company-profile">Company Profile <span class="required">*</span></label>
+                            <textarea id="company-profile" rows="3" placeholder="Brief description of the company"
+                                required></textarea>
+                            <span class="field-error" id="company-profile-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="job-description">Job Description <span class="required">*</span></label>
+                            <textarea id="job-description" rows="4" placeholder="Detailed job description"
+                                required></textarea>
+                            <span class="field-error" id="job-description-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="requirements">Requirements <span class="required">*</span></label>
+                            <textarea id="requirements" rows="3" placeholder="Required skills and qualifications"
+                                required></textarea>
+                            <span class="field-error" id="requirements-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="benefits">Benefits <span class="required">*</span></label>
+                            <textarea id="benefits" rows="2" placeholder="Employee benefits" required></textarea>
+                            <span class="field-error" id="benefits-error"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-large">
+                            <i class="fas fa-search"></i> Analyze Job Posting
+                        </button>
+                    </form>
+                </div>
+
+                <div class="prediction-result-card" id="prediction-result" style="display: none;">
+                    <h3><i class="fas fa-chart-pie"></i> Prediction Result</h3>
+                    <div class="result-display">
+                        <div class="result-icon" id="result-icon">
+                            <i class="fas fa-question"></i>
+                        </div>
+                        <div class="result-text" id="result-text">-</div>
+                        <div class="result-confidence">
+                            <div class="confidence-item">
+                                <span>Real Job Probability:</span>
+                                <span class="confidence-value green" id="prob-real">-</span>
+                            </div>
+                            <div class="confidence-item">
+                                <span>Fake Job Probability:</span>
+                                <span class="confidence-value red" id="prob-fake">-</span>
+                            </div>
+                        </div>
+                        <div id="warnings-container" style="margin-top: 20px;"></div>
+                        <div id="fraud-indicators-container" style="margin-top: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>
